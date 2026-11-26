@@ -1,0 +1,101 @@
+A-Market 启动与运维指令说明
+================================
+
+一、服务与端口
+--------------------------------
+API 服务：http://127.0.0.1:3666
+前端页面：http://localhost:8888
+前端 /api 请求由 vite preview 代理到 3666。
+
+二、PM2 生产启动（推荐日常使用）
+--------------------------------
+在项目根目录 c:\Users\chenhao\Desktop\A-Market 执行：
+
+npm run pm2:start     构建前端并启动 api + web（已在运行时为 reload）
+npm run pm2:restart   重启 api + web
+npm run pm2:stop      停止 api + web
+npm run pm2:delete    从 PM2 列表中移除 api + web
+npm run pm2:logs      实时查看日志
+
+等价的原生命令：
+
+pm2 startOrReload ecosystem.config.cjs
+pm2 restart ecosystem.config.cjs
+pm2 stop ecosystem.config.cjs
+pm2 delete ecosystem.config.cjs
+
+首次启动或修改源码后，需重新构建前端；pm2:start 已自动包含 npm run build。
+修改后端 TypeScript 代码后，直接 npm run pm2:restart 即可。
+
+三、PM2 状态与日志
+--------------------------------
+pm2 list                查看所有托管进程
+pm2 describe am-api     查看 api 详细配置
+pm2 describe am-web     查看 web 详细配置
+pm2 logs am-api         查看 api 实时日志
+pm2 logs am-web         查看 web 实时日志
+pm2 logs am-api --lines 100 --nostream   查看最近 100 行后退出
+
+日志文件位置：
+C:\Users\chenhao\.pm2\logs\am-api-out.log
+C:\Users\chenhao\.pm2\logs\am-api-error.log
+C:\Users\chenhao\.pm2\logs\am-web-out.log
+C:\Users\chenhao\.pm2\logs\am-web-error.log
+
+四、开发模式（支持热更新）
+--------------------------------
+npm run dev        同时启动 api（tsx watch）与 web（vite dev）
+npm run dev:api    仅启动 api
+npm run dev:web    仅启动 web
+
+注意：开发模式与 PM2 生产模式占用相同端口（3666 / 8888），
+两者不能同时运行。切换前先执行 npm run pm2:stop。
+
+五、开机自启（可选）
+--------------------------------
+pm2 save           保存当前进程列表
+pm2 resurrect      手动恢复已保存的进程
+
+Windows 需额外安装开机启动服务：
+npm i -g pm2-windows-startup
+pm2-startup install
+pm2 save
+
+六、ecosystem.config.cjs 说明
+--------------------------------
+am-api：
+  script      src/index.ts
+  interpreter node
+  node_args   --import tsx
+  说明        直接用 Node 加载 tsx 运行，单进程，不产生额外控制台窗口
+  env         NODE_ENV=production HOST=0.0.0.0 PORT=3666
+              MARKET_DATA_PROVIDER=auto LOG_LEVEL=info
+
+am-web：
+  script      C:\Users\chenhao\Desktop\A-Market\node_modules\vite\bin\vite.js
+  args        preview
+  说明        托管 apps/web/dist 生产构建，端口 8888，strictPort
+  env         NODE_ENV=production
+
+两个进程均配置 autorestart、指数退避重启（2000ms）、
+内存上限（api 512M / web 256M）。
+
+七、注意事项
+--------------------------------
+1. 不要用 tsx CLI（node_modules/tsx/dist/cli.mjs）作为 PM2 的 script。
+   tsx CLI 会派生一个未隐藏的子 node 进程，导致桌面常驻 node.exe 窗口。
+   当前配置已改为 node_args: ['--import', 'tsx']，可避免该问题。
+
+2. web 为生产构建产物，修改前端代码后必须重新构建：
+   npm run build
+   或直接 npm run pm2:start（含构建步骤）。
+
+3. 若端口被占用，先确认占用进程：
+   Get-NetTCPConnection -LocalPort 8888,3666 -State Listen
+   再停止对应服务，避免 PM2 进程反复重启。
+
+4. PM2 中可能还存在其他项目的进程（如 hive-vision-*），
+   操作本项目的 ecosystem.config.cjs 不会影响它们。
+
+5. 生产模式下前端访问地址为 http://localhost:8888，
+   直接访问 http://127.0.0.1:8888 同样可用。

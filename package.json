@@ -1,0 +1,40 @@
+{
+  "name": "a-market-structure",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A股行情结构分析终端 — 盘面 / 资金流 / 主线 / 个股 / 周期 / 知识宇宙",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c yellow,cyan \"npm run dev -w @am/api\" \"npm run dev -w @am/web\"",
+    "dev:web": "npm run dev -w @am/web",
+    "dev:api": "npm run dev -w @am/api",
+    "build": "npm run build -w @am/web",
+    "preview": "npm run preview -w @am/web",
+    "start": "npm run start -w @am/api",
+    "pm2:start": "npm run build && pm2 startOrReload ecosystem.config.cjs",
+    "pm2:restart": "pm2 restart ecosystem.config.cjs",
+    "pm2:stop": "pm2 stop ecosystem.config.cjs",
+    "pm2:delete": "pm2 delete ecosystem.config.cjs",
+    "pm2:logs": "pm2 logs",
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "npm run typecheck -w @am/web && npm run typecheck -w @am/api",
+    "bt:fetch": "node tools/backtest/fetch.mjs all",
+    "bt:panel": "tsx tools/backtest/build-panel.ts industries && tsx tools/backtest/build-panel.ts concepts",
+    "bt:run": "tsx tools/backtest/run.ts industries && tsx tools/backtest/run.ts concepts",
+    "bt:stage": "tsx tools/backtest/stage.ts industries && tsx tools/backtest/stage.ts concepts",
+    "bt:diagnose": "tsx tools/backtest/diagnose.ts industries && tsx tools/backtest/diagnose.ts concepts",
+    "bt:cycle": "tsx tools/backtest/cycle-test.ts",
+    "bt": "npm run bt:panel && npm run bt:run && npm run bt:stage && npm run bt:diagnose && npm run bt:cycle"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "tsx": "^4.19.4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
