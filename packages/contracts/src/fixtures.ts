@@ -231,7 +231,7 @@ function buildDistribution(
       i === 0 ? 'limitDown' : i === labels.length - 1 ? 'limitUp' : i === 6 ? 'flat' : i < 6 ? 'down' : 'up';
     const tone: Tone = kind === 'flat' ? 'flat' : kind === 'down' || kind === 'limitDown' ? 'down' : 'up';
     return { label, count: counts[i], kind, tone };
-  });
+  }).reverse(); // 分桶按涨幅升序计数，展示顺序按看盘习惯从涨停到跌停
 }
 
 function buildIntraday(prevClose: number, target: number, seed: number): IntradayPoint[] {

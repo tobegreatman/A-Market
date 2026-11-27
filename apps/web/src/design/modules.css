@@ -719,6 +719,27 @@
   text-overflow: ellipsis;
 }
 
+/* 数值与迷你走势并排：走势只作趋势提示，不改变统计带行高 */
+.stat-band-value-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.stat-band-value-row .stat-band-value {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.stat-band-spark {
+  flex: 0 1 82px;
+  min-width: 56px;
+  padding-bottom: 2px;
+  opacity: 0.92;
+}
+
 .capital-hero {
   position: relative;
   display: flex;

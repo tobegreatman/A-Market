@@ -102,6 +102,9 @@ function IntradayChart({ points, prevClose }: { points: IntradayPoint[]; prevClo
     const x = (i: number) => xOfMinute(minuteOfDay(points[i].t));
     const y = (v: number) => priceTop + (1 - (v - yMin) / (yMax - yMin)) * priceH;
     const maxVol = Math.max(1, ...points.map((p) => p.volume));
+    // 柱宽按全天 240 个交易分钟固定分配；盘中数据点不足时若按点数均分，
+    // 单根柱会被拉宽到数十像素并互相覆盖，形成阶梯状色块。
+    const barW = Math.max(1, innerW / SESSION_MINUTES - 0.4);
     const pts = points.map((p, i) => ({ x: x(i), y: y(p.price) }));
     const avgPts = points.map((p, i) => ({ x: x(i), y: y(p.avg) }));
     // 午休处断开折线与面积，避免 11:30→13:00 被画成一段假行情
@@ -117,6 +120,7 @@ function IntradayChart({ points, prevClose }: { points: IntradayPoint[]; prevClo
       x,
       y,
       innerW,
+      barW,
       pts,
       avgPts,
       priceLine: joinSegments(segments, (segment) => smoothPath(segment, 0.12)),
@@ -149,9 +153,18 @@ function IntradayChart({ points, prevClose }: { points: IntradayPoint[]; prevClo
   const onMove = (event: React.MouseEvent<SVGSVGElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     const localX = event.clientX - rect.left;
-    const ratio = clamp((localX - padL) / (width - padL - padR), 0, 1);
-    const i = Math.round(ratio * (points.length - 1));
-    setHover({ i, x: chart.x(i), y: chart.y(points[i].price) });
+    // 按已绘制的分钟坐标就近吸附：盘中数据未铺满全天、或跨越午休时，
+    // 用「点数均分全宽」换算会与折线实际位置错位。
+    let nearest = 0;
+    let nearestDist = Number.POSITIVE_INFINITY;
+    chart.pts.forEach((point, index) => {
+      const dist = Math.abs(point.x - localX);
+      if (dist < nearestDist) {
+        nearestDist = dist;
+        nearest = index;
+      }
+    });
+    setHover({ i: nearest, x: chart.pts[nearest].x, y: chart.pts[nearest].y });
   };
 
   return (
@@ -217,9 +230,9 @@ function IntradayChart({ points, prevClose }: { points: IntradayPoint[]; prevClo
             return (
               <rect
                 key={p.t}
-                x={chart.x(i)}
+                x={chart.x(i) - chart.barW / 2}
                 y={volTop + volH - barH}
-                width={Math.max(1, chart.innerW / points.length - 0.4)}
+                width={chart.barW}
                 height={barH}
                 fill={up ? 'var(--up)' : 'var(--down)'}
                 opacity="0.42"

@@ -40,13 +40,15 @@ function movingAverage(values: number[], days: number): number {
 test('涨跌分布与涨跌停统计一致', () => {
   const b = data.overview.breadth;
   const dist = data.overview.distribution;
+  const byKind = (kind: string) =>
+    dist.filter((bucket) => bucket.kind === kind).reduce((total, bucket) => total + bucket.count, 0);
 
   assert.equal(sum(dist.map((d) => d.count)), b.up + b.down + b.flat);
-  assert.equal(dist[0].count, b.limitDown);
-  assert.equal(dist[6].count, b.flat);
-  assert.equal(dist[12].count, b.limitUp);
-  assert.equal(sum(dist.slice(0, 6).map((d) => d.count)), b.down);
-  assert.equal(sum(dist.slice(7).map((d) => d.count)), b.up);
+  assert.equal(byKind('limitDown'), b.limitDown);
+  assert.equal(byKind('flat'), b.flat);
+  assert.equal(byKind('limitUp'), b.limitUp);
+  assert.equal(byKind('down') + byKind('limitDown'), b.down);
+  assert.equal(byKind('up') + byKind('limitUp'), b.up);
 });
 
 test('涨跌分布用 kind/tone 表达语义，新增分桶不再依赖数组下标', () => {
@@ -54,9 +56,12 @@ test('涨跌分布用 kind/tone 表达语义，新增分桶不再依赖数组下
   const breadth = data.overview.breadth;
 
   assert.equal(dist.length, 13);
+  // 展示顺序按看盘习惯从涨停到跌停
+  assert.equal(dist[0].label, '涨停');
+  assert.equal(dist[dist.length - 1].label, '跌停');
   assert.deepEqual(
     dist.map((bucket) => bucket.kind),
-    ['limitDown', 'down', 'down', 'down', 'down', 'down', 'flat', 'up', 'up', 'up', 'up', 'up', 'limitUp'],
+    ['limitUp', 'up', 'up', 'up', 'up', 'up', 'flat', 'down', 'down', 'down', 'down', 'down', 'limitDown'],
   );
   for (const bucket of dist) {
     const expectedTone =

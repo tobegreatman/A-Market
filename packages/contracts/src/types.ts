@@ -264,6 +264,8 @@ export interface FlowPayload {
    */
   netBasis?: 'main' | 'all';
   marginBalance: number;
+  /** 近 60 个交易日两融余额（RZRQYE，亿元），按日期升序；缺省表示历史不可用 */
+  marginHistory?: { date: string; balance: number }[];
   northboundTurnover: number;
   history: {
     dates: string[];

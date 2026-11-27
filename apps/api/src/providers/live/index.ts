@@ -203,7 +203,7 @@ function buildDistribution(stocks: sina.SinaStock[], limitUpCodes: Set<string>):
     const tone: DistributionBucket['tone'] =
       kind === 'flat' ? 'flat' : kind === 'down' || kind === 'limitDown' ? 'down' : 'up';
     return { label, count: counts[i], kind, tone };
-  });
+  }).reverse(); // 分桶按涨幅升序计数，展示顺序按看盘习惯从涨停到跌停
 }
 
 /** 展示用 0-100 强度指数；阶段判定必须用原始价格序列，禁止用该序列计算收益率 */
@@ -1076,6 +1076,7 @@ export class LiveProvider implements MarketDataProvider {
       capitalBasis: 'eastmoney',
       netBasis: 'main',
       marginBalance: liquidity?.marginBalance ?? DEMO.flow.marginBalance,
+      marginHistory: liquidity?.marginHistory ?? [],
       northboundTurnover: liquidity?.northboundTurnover ?? DEMO.flow.northboundTurnover,
       history,
       rangeLabel: has20d ? '20日累计' : '10日累计',
@@ -1223,6 +1224,7 @@ export class LiveProvider implements MarketDataProvider {
       capitalBasis: 'tencent-index',
       netBasis: 'all',
       marginBalance: liquidity?.marginBalance ?? DEMO.flow.marginBalance,
+      marginHistory: liquidity?.marginHistory ?? [],
       northboundTurnover: liquidity?.northboundTurnover ?? DEMO.flow.northboundTurnover,
       history,
       rangeLabel: '20日累计',

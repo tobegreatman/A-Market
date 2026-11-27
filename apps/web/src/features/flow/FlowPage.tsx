@@ -9,6 +9,7 @@ import { PageHeader } from '../../components/PageHeader';
 import { PageFoot } from '../../components/PageFoot';
 import { Delta } from '../../components/Delta';
 import { Meter } from '../../components/Meter';
+import { Sparkline } from '../../components/Sparkline';
 
 /* -------------------------------- 桑基图 -------------------------------- */
 
@@ -406,6 +407,7 @@ export function FlowPage() {
         : '演示估算';
   // 两融/北向为交易所滞后披露数据：有 liquidityDate 即表示取到该日真实值（通常为上一交易日）
   const liquidityNote = data.liquidityDate ? `${data.liquidityDate.slice(5)} 真实值` : null;
+  const marginHistory = data.marginHistory ?? [];
   const orderNote = isLive
     ? emFlow
       ? '亿元 · 东财真实四档'
@@ -482,9 +484,22 @@ export function FlowPage() {
         </div>
         <div className="stat-band-item">
           <span className="label">两融余额</span>
-          <span className="stat-band-value num">{fmt(data.marginBalance / 10000, 2)}</span>
+          <div className="stat-band-value-row">
+            <span className="stat-band-value num">{fmt(data.marginBalance / 10000, 2)}</span>
+            {marginHistory.length > 1 && (
+              <span className="stat-band-spark" aria-hidden="true">
+                <Sparkline
+                  data={marginHistory.map((point) => point.balance)}
+                  height={26}
+                  tone="brass"
+                  strokeWidth={1.1}
+                />
+              </span>
+            )}
+          </div>
           <span className="stat-band-note">
             {liquidityNote ? `万亿 · ${liquidityNote}` : isLive ? '万亿 · 演示占位' : '万亿 · 上一交易日'}
+            {marginHistory.length > 1 ? ` · 近 ${marginHistory.length} 日走势` : ''}
           </span>
         </div>
       </div>

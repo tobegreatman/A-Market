@@ -402,6 +402,8 @@ export interface EmLiquidity {
   date: string;
   /** 沪深两市两融余额，亿元 */
   marginBalance: number;
+  /** 近 60 个交易日两融余额（RZRQYE，亿元），按日期升序 */
+  marginHistory: { date: string; balance: number }[];
   /** 北向（沪股通 + 深股通）成交额，亿元 */
   northboundTurnover: number;
 }
@@ -418,9 +420,10 @@ interface EmDatacenterResponse {
 const DATACENTER = 'https://datacenter-web.eastmoney.com/api/data/v1/get';
 
 async function fetchLiquidity(): Promise<EmLiquidity> {
+  // 一次多取 60 行即可得到近 60 个交易日的历史，不额外增加请求次数。
   const marginUrl =
     `${DATACENTER}?reportName=RPTA_RZRQ_LSHJ&columns=ALL&sortColumns=DIM_DATE&sortTypes=-1` +
-    '&pageNumber=1&pageSize=1&source=WEB&client=WEB';
+    '&pageNumber=1&pageSize=60&source=WEB&client=WEB';
   const northUrl = (type: string) =>
     `${DATACENTER}?reportName=RPT_MUTUAL_DEAL_HISTORY&columns=ALL&sortColumns=TRADE_DATE&sortTypes=-1` +
     `&pageNumber=1&pageSize=1&source=WEB&client=WEB&filter=(MUTUAL_TYPE%3D%22${type}%22)`;
@@ -435,6 +438,14 @@ async function fetchLiquidity(): Promise<EmLiquidity> {
   const marginRow = margin.result?.data?.[0];
   const marginBalance = num(marginRow?.RZRQYE) / 1e8;
   const marginDate = String(marginRow?.DIM_DATE ?? '').slice(0, 10);
+  const marginHistory = (margin.result?.data ?? [])
+    .map((row) => ({
+      date: String(row.DIM_DATE ?? '').slice(0, 10),
+      balance: num(row.RZRQYE) / 1e8,
+    }))
+    .filter((point) => point.date && point.balance > 0)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((point) => ({ date: point.date, balance: Math.round(point.balance * 100) / 100 }));
 
   // DEAL_AMT 单位为百万元，÷100 得到亿元
   const northRows = [...(sh.result?.data ?? []), ...(sz.result?.data ?? [])];
@@ -453,6 +464,7 @@ async function fetchLiquidity(): Promise<EmLiquidity> {
   return {
     date,
     marginBalance: Math.round(marginBalance * 100) / 100,
+    marginHistory,
     northboundTurnover: Math.round(northboundTurnover * 100) / 100,
   };
 }
@@ -482,7 +494,10 @@ export async function eastmoneyLiquidity(): Promise<EmLiquidity | null> {
       let value: EmLiquidity | null = null;
       try {
         const parsed = JSON.parse(await readFile(LIQUIDITY_FILE, 'utf8')) as LiquidityFile;
-        if (parsed.value?.date && parsed.value.marginBalance > 0) value = parsed.value;
+        // 兼容旧缓存：升级前写入的文件没有 marginHistory，缺失时按空序列处理
+        if (parsed.value?.date && parsed.value.marginBalance > 0) {
+          value = { ...parsed.value, marginHistory: parsed.value.marginHistory ?? [] };
+        }
       } catch {
         // 无磁盘缓存则交给调用方回退演示值
       }
