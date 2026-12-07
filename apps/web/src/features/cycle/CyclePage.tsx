@@ -166,7 +166,7 @@ export function CyclePage() {
     return (
       <div className="page">
         <PageHeader
-          serial="05"
+          serial="07"
           kicker="CYCLE POSITION / 周期"
           title="经济周期"
           deck="先定位周期，再谈风格；先看信用，再谈估值。"
@@ -199,7 +199,7 @@ export function CyclePage() {
   return (
     <div className="page">
       <PageHeader
-        serial="05"
+        serial="07"
         kicker="CYCLE POSITION / 周期"
         title="经济周期"
         deck="先定位周期，再谈风格；先看信用，再谈估值。美林时钟给出象限，信用与库存给出斜率。"

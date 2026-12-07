@@ -33,6 +33,9 @@ const SESSION_NOTE: Record<SessionState, string> = {
   closed: '15:00 收盘',
 };
 
+/** 连板梯队每档默认展示的个股数，超出部分收起 */
+const LADDER_STOCKS_VISIBLE = 6;
+
 /* --------------------------------- 指数卡 -------------------------------- */
 
 function IndexCard({ quote, active }: { quote: IndexQuote; active?: boolean }) {
@@ -48,7 +51,7 @@ function IndexCard({ quote, active }: { quote: IndexQuote; active?: boolean }) {
         <Delta value={quote.changePct} />
         <span className={cx('index-change num', `text-${tone}`)}>{signed(quote.change)}</span>
       </div>
-      <Sparkline data={quote.spark} height={38} tone={tone === 'flat' ? 'flat' : tone} />
+      <Sparkline data={quote.spark} height={56} tone={tone === 'flat' ? 'flat' : tone} />
       <div className="index-foot">
         <span>成交 {fmt(quote.amount, 1)} 亿</span>
         <span>昨收 {fmt(quote.prevClose)}</span>
@@ -148,7 +151,6 @@ function IntradayChart({ points, prevClose }: { points: IntradayPoint[]; prevClo
   const lineColor = latestTone === 'down' ? 'var(--down)' : latestTone === 'up' ? 'var(--up)' : 'var(--text-3)';
   const lastPoint = chart.pts[chart.pts.length - 1];
   const hoverPoint = hover ? points[hover.i] : null;
-  const tipX = hover ? clamp(hover.x, 76, width - 76) : 0;
 
   const onMove = (event: React.MouseEvent<SVGSVGElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -260,7 +262,10 @@ function IntradayChart({ points, prevClose }: { points: IntradayPoint[]; prevClo
       )}
 
       {hover && hoverPoint && (
-        <div className="chart-tip" style={{ left: tipX, top: Math.max(hover.y, 112) }}>
+        <div
+          className={cx('chart-tip', hover.x > width / 2 ? 'side-left' : 'side-right')}
+          style={{ left: hover.x, top: clamp(hover.y, 52, height - 54) }}
+        >
           <div className="tip-title">{hoverPoint.t}</div>
           <div className="tip-row">
             <span>价格</span>
@@ -503,6 +508,7 @@ function SectorHeatmap({ sectors, sortBy }: { sectors: SectorSnapshot[]; sortBy:
 export function OverviewPage() {
   const { data, error, loading, reload } = useAsync(() => api.overview(), []);
   const [heatSort, setHeatSort] = useState<HeatSort>('turnover');
+  const [expandedLevels, setExpandedLevels] = useState<string[]>([]);
   const session = data?.session;
 
   // 盘中 15s、其余 60s 自动刷新；页面不可见时暂停，避免停留在旧盘面。
@@ -561,6 +567,9 @@ export function OverviewPage() {
   const upRatio = percentOf(breadth.up, breadth.up + breadth.down + breadth.flat);
   const turnoverAvailable = breadth.turnoverBasis !== 'unavailable' && breadth.prevTurnover > 0;
   const turnoverChange = turnoverAvailable ? ((breadth.turnover - breadth.prevTurnover) / breadth.prevTurnover) * 100 : 0;
+  // 盘中累计成交额不与昨日全天做同比，展示占昨日全天的进度
+  const intradayCompare = data.session === 'open' || data.session === 'break';
+  const turnoverProgress = turnoverAvailable ? (breadth.turnover / breadth.prevTurnover) * 100 : 0;
   const sealBase = breadth.limitUp + breadth.broken;
   const sealRate = sealBase > 0 ? (breadth.limitUp / sealBase) * 100 : 0;
   const hs300 = indices.find((i) => i.code === '000300') ?? indices[0];
@@ -617,12 +626,20 @@ export function OverviewPage() {
                 {hs300.name} {fmt(hs300.value)} · {pct(hs300.changePct)}
               </span>
               <span>
-                上涨占比 <b className="text-up">{upRatio}%</b> · 成交较昨日{' '}
+                上涨占比 <b className="text-up">{upRatio}%</b> · {intradayCompare ? '盘中成交进度' : '成交较昨日'}{' '}
                 {turnoverAvailable ? (
-                  <>
-                    <b className={turnoverChange >= 0 ? 'text-up' : 'text-down'}>{pct(turnoverChange, 1)}</b>
-                    {breadth.turnoverEstimated && <span className="dim"> 估算</span>}
-                  </>
+                  intradayCompare ? (
+                    <>
+                      <b>{pct(turnoverProgress, 1)}</b>
+                      <span className="dim"> 占昨日全天</span>
+                      {breadth.turnoverEstimated && <span className="dim"> · 估算</span>}
+                    </>
+                  ) : (
+                    <>
+                      <b className={turnoverChange >= 0 ? 'text-up' : 'text-down'}>{pct(turnoverChange, 1)}</b>
+                      {breadth.turnoverEstimated && <span className="dim"> 估算</span>}
+                    </>
+                  )
                 ) : (
                   <b>暂缺</b>
                 )}
@@ -651,7 +668,7 @@ export function OverviewPage() {
           }
         >
           <div className="breadth-hero">
-            <div>
+            <div className="breadth-hero-left">
               <span className="label">涨跌比</span>
               <div className="breadth-ratio display">
                 {breadth.down > 0 ? (breadth.up / breadth.down).toFixed(2) : '—'}
@@ -900,21 +917,43 @@ export function OverviewPage() {
             </span>
           </div>
           <div className="ladder">
-            {data.ladders.map((group, index) => (
-              <div className="ladder-row" key={group.level}>
-                <span className={cx('ladder-level', index === 0 && group.level !== '首板' && 'top')}>
-                  {group.level}
-                </span>
-                <div className="ladder-stocks">
-                  {group.stocks.slice(0, 5).map((stock) => (
-                    <span className="chip chip--ghost" key={stock}>
-                      {stock}
-                    </span>
-                  ))}
-                  {group.stocks.length > 5 && <span className="ladder-more">+{group.stocks.length - 5}</span>}
+            {data.ladders.map((group, index) => {
+              const expanded = expandedLevels.includes(group.level);
+              const hiddenCount = group.stocks.length - LADDER_STOCKS_VISIBLE;
+              const visibleStocks = expanded ? group.stocks : group.stocks.slice(0, LADDER_STOCKS_VISIBLE);
+              return (
+                <div className="ladder-row" key={group.level}>
+                  <span className={cx('ladder-level', index === 0 && group.level !== '首板' && 'top')}>
+                    {group.level}
+                  </span>
+                  <div className="ladder-stocks">
+                    <div className={cx('ladder-chips', expanded && 'scroll')}>
+                      {visibleStocks.map((stock) => (
+                        <span className="chip chip--ghost" key={stock}>
+                          {stock}
+                        </span>
+                      ))}
+                    </div>
+                    {hiddenCount > 0 && (
+                      <button
+                        type="button"
+                        className="ladder-more"
+                        aria-expanded={expanded}
+                        onClick={() =>
+                          setExpandedLevels((prev) =>
+                            prev.includes(group.level)
+                              ? prev.filter((level) => level !== group.level)
+                              : [...prev, group.level],
+                          )
+                        }
+                      >
+                        {expanded ? '收起' : `展开另外 ${hiddenCount} 只`}
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </Panel>
       </div>

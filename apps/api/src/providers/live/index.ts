@@ -1,4 +1,3 @@
-import { readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -15,6 +14,7 @@ import {
   type FlowPeriodKey,
   type FlowPayload,
   type FlowSeriesTone,
+  type FuturesPayload,
   type IndexQuote,
   type IndustryFlowRow,
   type MainlineEvent,
@@ -23,6 +23,7 @@ import {
   type MarketOverview,
   type MarketTape,
   type MarketTheme,
+  type RiskPayload,
   type SearchItem,
   type SectorSnapshot,
   type SessionState,
@@ -40,6 +41,9 @@ import { EastmoneyIndustry, eastmoneyIndustry, eastmoneyLiquidity, type EmBoardF
 import * as qq from './tencent';
 import { getMacroCycle } from './macro';
 import * as sina from './sina';
+import { buildRiskPayload, fetchCreditSnapshot, fetchPcrSnapshot } from './risk';
+import { buildFuturesPayload } from './futures';
+import { DATA_DIR, readJsonFile, writeJsonAtomic } from './storage';
 
 /**
  * 实时渠道：腾讯行情（报价/分时/K线/四档资金）+ 新浪（全市场/概念资金）
@@ -66,6 +70,8 @@ const MODULES = [
   { label: '行业资金流', sub: '主力净流入 · 多周期 · 资金结构', href: '/flow' },
   { label: '市场主线', sub: '阶段判定 · 强度与拥挤度', href: '/mainlines' },
   { label: '个股分析', sub: 'K线 · 四档资金 · 成本分布', href: '/stocks' },
+  { label: '风险雷达', sub: '六轴压力状态 · 验证徽标 · 段式预警', href: '/risk' },
+  { label: '股指期货', sub: '前20会员多空 · 基差 · 持仓趋势', href: '/futures' },
   { label: '经济周期', sub: '增长 × 通胀 · 资产映射', href: '/cycle' },
   { label: '知识宇宙', sub: '宏观 → 中观 → 微观', href: '/universe' },
 ];
@@ -106,12 +112,6 @@ function isLimitUp(code: string, name: string, changePct: number): boolean {
   const cap = limitCap(code);
   const limit = cap === 10 && name.includes('ST') ? 5 : cap;
   return changePct >= limit - 0.15;
-}
-
-function isLimitDown(code: string, name: string, changePct: number): boolean {
-  const cap = limitCap(code);
-  const limit = cap === 10 && name.includes('ST') ? 5 : cap;
-  return changePct <= -limit + 0.15;
 }
 
 function quoteTimeToIso(time: string): string {
@@ -177,13 +177,17 @@ function isoDate(value: string | undefined): string | undefined {
   return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}`;
 }
 
-function buildDistribution(stocks: sina.SinaStock[], limitUpCodes: Set<string>): DistributionBucket[] {
+function buildDistribution(
+  stocks: sina.SinaStock[],
+  limitUpCodes: Set<string>,
+  limitDownCodes: Set<string>,
+): DistributionBucket[] {
   const counts = new Array(DIST_LABELS.length).fill(0) as number[];
   for (const stock of stocks) {
     const pct = stock.changePct;
     let index: number;
     if (limitUpCodes.has(stock.code)) index = 12;
-    else if (isLimitDown(stock.code, stock.name, pct)) index = 0;
+    else if (limitDownCodes.has(stock.code)) index = 0;
     else if (pct <= -7) index = 1;
     else if (pct < -5) index = 2;
     else if (pct < -3) index = 3;
@@ -283,7 +287,9 @@ function boardTag(code: string): string {
 
 const DEMO = buildMockDataset();
 
-const STOCK_CACHE_FILE = join(tmpdir(), 'a-market-last-stocks.json');
+const STOCK_CACHE_FILE = join(DATA_DIR, 'last-stocks.json');
+/** 旧版本落在系统临时目录，会被临时文件清理重置；仅用于一次性迁移 */
+const LEGACY_STOCK_CACHE_FILE = join(tmpdir(), 'a-market-last-stocks.json');
 
 interface StockCacheFile {
   savedAt?: string;
@@ -291,20 +297,24 @@ interface StockCacheFile {
 }
 
 async function readStockCache(): Promise<StockCacheFile> {
-  try {
-    const raw = await readFile(STOCK_CACHE_FILE, 'utf8');
-    const parsed = JSON.parse(raw) as StockCacheFile;
-    return Array.isArray(parsed.stocks) ? parsed : {};
-  } catch {
-    return {};
+  let parsed = await readJsonFile<StockCacheFile>(STOCK_CACHE_FILE);
+  if (!parsed || !Array.isArray(parsed.stocks)) {
+    const legacy = await readJsonFile<StockCacheFile>(LEGACY_STOCK_CACHE_FILE);
+    if (legacy && Array.isArray(legacy.stocks)) {
+      parsed = legacy;
+      await writeJsonAtomic(STOCK_CACHE_FILE, legacy).catch(() => undefined);
+    }
   }
+  return parsed && Array.isArray(parsed.stocks) ? parsed : {};
 }
 
 async function writeStockCache(stocks: sina.SinaStock[]): Promise<void> {
-  await writeFile(STOCK_CACHE_FILE, JSON.stringify({ savedAt: new Date().toISOString(), stocks }), 'utf8');
+  await writeJsonAtomic(STOCK_CACHE_FILE, { savedAt: new Date().toISOString(), stocks });
 }
 
-const SECTOR_CACHE_FILE = join(tmpdir(), 'a-market-last-sectors.json');
+const SECTOR_CACHE_FILE = join(DATA_DIR, 'last-sectors.json');
+/** 旧版本落在系统临时目录，会被临时文件清理重置；仅用于一次性迁移 */
+const LEGACY_SECTOR_CACHE_FILE = join(tmpdir(), 'a-market-last-sectors.json');
 
 interface SectorCacheFile {
   savedAt?: string;
@@ -316,32 +326,33 @@ function validSectors(quotes: sina.SinaSectorQuote[] | undefined): boolean {
   return Array.isArray(quotes) && quotes.filter((quote) => quote.amount > 0).length >= 5;
 }
 
+function pickSectorCache(
+  parsed: SectorCacheFile | null,
+  kind: 'industry' | 'concept',
+): { savedAt: string | null; quotes: sina.SinaSectorQuote[] } | null {
+  const quotes = parsed?.[kind];
+  return quotes && validSectors(quotes) ? { savedAt: parsed?.savedAt ?? null, quotes } : null;
+}
+
 async function readSectorCache(
   kind: 'industry' | 'concept',
 ): Promise<{ savedAt: string | null; quotes: sina.SinaSectorQuote[] | null }> {
-  try {
-    const raw = await readFile(SECTOR_CACHE_FILE, 'utf8');
-    const parsed = JSON.parse(raw) as SectorCacheFile;
-    const quotes = parsed[kind];
-    if (quotes && validSectors(quotes)) return { savedAt: parsed.savedAt ?? null, quotes };
-    return { savedAt: null, quotes: null };
-  } catch {
-    return { savedAt: null, quotes: null };
+  let hit = pickSectorCache(await readJsonFile<SectorCacheFile>(SECTOR_CACHE_FILE), kind);
+  if (!hit) {
+    const legacy = await readJsonFile<SectorCacheFile>(LEGACY_SECTOR_CACHE_FILE);
+    hit = pickSectorCache(legacy, kind);
+    if (hit && legacy) await writeJsonAtomic(SECTOR_CACHE_FILE, legacy).catch(() => undefined);
   }
+  return hit ?? { savedAt: null, quotes: null };
 }
 
 async function writeSectorCache(kind: 'industry' | 'concept', quotes: sina.SinaSectorQuote[]): Promise<void> {
-  let existing: SectorCacheFile = {};
-  try {
-    existing = JSON.parse(await readFile(SECTOR_CACHE_FILE, 'utf8')) as SectorCacheFile;
-  } catch {
-    existing = {};
-  }
-  await writeFile(
-    SECTOR_CACHE_FILE,
-    JSON.stringify({ ...existing, savedAt: new Date().toISOString(), [kind]: quotes }),
-    'utf8',
-  );
+  const existing = (await readJsonFile<SectorCacheFile>(SECTOR_CACHE_FILE)) ?? {};
+  await writeJsonAtomic(SECTOR_CACHE_FILE, {
+    ...existing,
+    savedAt: new Date().toISOString(),
+    [kind]: quotes,
+  });
 }
 
 function tradedStocks(stocks: sina.SinaStock[]): number {
@@ -363,7 +374,13 @@ export class LiveProvider implements MarketDataProvider {
   private lastSnapshotWrite = 0;
   private readonly lastSectorWrite = { industry: 0, concept: 0 };
   /** 最近一次成功的涨停/炸板池：上游短暂失败时按同一交易日回放，避免整页降级 */
-  private lastPools: { key: string; limitUp: sina.LimitPool; broken: sina.LimitPool; savedAt: number } | null = null;
+  private lastPools: {
+    key: string;
+    limitUp: sina.LimitPool;
+    broken: sina.LimitPool;
+    limitDown?: sina.LimitPool;
+    savedAt: number;
+  } | null = null;
   /** 东财行业板块今日四档；失败返回 null，调用方回退新浪。 */
   private emFlows() {
     return this.cache.get('em-industry-flows', 60_000, () => this.emIndustry.liveFlows());
@@ -530,12 +547,25 @@ export class LiveProvider implements MarketDataProvider {
     });
   }
 
+  /**
+   * 涨停/炸板/跌停池的缓存时长。
+   * 当日池盘中仍在变化（下午封板的个股要能及时进入梯队），不能按天缓存；
+   * 历史日期的池已经定稿，可以长缓存。
+   */
+  private poolTtl(date?: string): number {
+    return date && date === shanghaiClock().date ? 60_000 : DAY;
+  }
+
   private limitUpPool(date?: string) {
-    return this.cache.get(`pool:up:${date ?? 'latest'}`, date ? DAY : 60_000, () => sina.getLimitUpPool(date));
+    return this.cache.get(`pool:up:${date ?? 'latest'}`, this.poolTtl(date), () => sina.getLimitUpPool(date));
   }
 
   private brokenPool(date?: string) {
-    return this.cache.get(`pool:broken:${date ?? 'latest'}`, date ? DAY : 60_000, () => sina.getBrokenPool(date));
+    return this.cache.get(`pool:broken:${date ?? 'latest'}`, this.poolTtl(date), () => sina.getBrokenPool(date));
+  }
+
+  private limitDownPool(date?: string) {
+    return this.cache.get(`pool:down:${date ?? 'latest'}`, this.poolTtl(date), () => sina.getLimitDownPool(date));
   }
 
   /* -------------------------------- 盘面总览 -------------------------------- */
@@ -579,22 +609,29 @@ export class LiveProvider implements MarketDataProvider {
     // 盘前最后一个 K 线日期即最近交易日；涨停池必须显式带日期，否则盘前会拿到空池
     const poolDate = shKline.length > 0 ? shKline[shKline.length - 1].date.replace(/-/g, '') : undefined;
     const poolKey = poolDate ?? 'latest';
-    const [limitUpResult, brokenResult] = await Promise.all([
+    const [limitUpResult, brokenResult, limitDownResult] = await Promise.all([
       this.limitUpPool(poolDate).catch(() => null),
       this.brokenPool(poolDate).catch(() => null),
+      this.limitDownPool(poolDate).catch(() => null),
     ]);
     let limitUp = limitUpResult;
     let broken = brokenResult;
+    let limitDownPool = limitDownResult;
     const cachedPools = this.lastPools?.key === poolKey ? this.lastPools : null;
     if ((!limitUp || !broken) && cachedPools) {
       limitUp = limitUp ?? cachedPools.limitUp;
       broken = broken ?? cachedPools.broken;
       degraded.push('涨停池沿用最近成功数据');
     }
+    if (!limitDownPool && cachedPools?.limitDown) {
+      limitDownPool = cachedPools.limitDown;
+      degraded.push('跌停池沿用最近成功数据');
+    }
+    if (!limitDownPool) degraded.push('跌停池');
     if (!limitUp || !broken) {
       throw new ProviderError('涨停池/炸板池数据不可用', 503, 'DATA_UNAVAILABLE');
     }
-    this.lastPools = { key: poolKey, limitUp, broken, savedAt: Date.now() };
+    this.lastPools = { key: poolKey, limitUp, broken, limitDown: limitDownPool ?? undefined, savedAt: Date.now() };
 
     const primary = quoteMap.get('sh000001');
     if (!primary) throw new ProviderError('腾讯指数报价为空');
@@ -641,13 +678,15 @@ export class LiveProvider implements MarketDataProvider {
     // 涨停/炸板池含北交所，先按沪深A股活跃代码过滤，保证宽度、分布、梯队同一口径
     const poolUp = limitUp.stocks.filter((stock) => activeCodes.has(stock.code));
     const poolBroken = broken.stocks.filter((stock) => activeCodes.has(stock.code));
+    const poolDown = limitDownPool ? limitDownPool.stocks.filter((stock) => activeCodes.has(stock.code)) : [];
     const up = active.filter((stock) => stock.changePct > 0).length;
     const down = active.filter((stock) => stock.changePct < 0).length;
     const flat = active.length - up - down;
-    const limitDown = active.filter((stock) => isLimitDown(stock.code, stock.name, stock.changePct)).length;
+    const limitDown = poolDown.length;
     const limitUpCount = poolUp.length;
     const brokenCount = poolBroken.length;
     const limitUpCodes = new Set(poolUp.map((stock) => stock.code));
+    const limitDownCodes = new Set(poolDown.map((stock) => stock.code));
 
     // 个股成交额为空（竞价/快照重置）时，用沪深指数成交额兜底；不含北证50，保持沪深A股口径
     const indexTurnover = round(
@@ -743,7 +782,7 @@ export class LiveProvider implements MarketDataProvider {
     }
     const ladders = [...ladderMap.entries()]
       .sort((a, b) => b[0] - a[0])
-      .map(([boards, names]) => ({ level: boards >= 2 ? `${boards}板` : '首板', stocks: names.slice(0, 8) }));
+      .map(([boards, names]) => ({ level: boards >= 2 ? `${boards}板` : '首板', stocks: names }));
 
     // 结构速读：只把真实净流入的行业纳入 topTwo；无正流入时明确给出净流出结论
     const inflowSectors = sectors
@@ -758,6 +797,8 @@ export class LiveProvider implements MarketDataProvider {
         ? ((turnover - prevTurnover) / prevTurnover) * 100
         : null;
     const sealRate = limitUpCount + brokenCount > 0 ? (limitUpCount / (limitUpCount + brokenCount)) * 100 : 0;
+    // 盘中今日成交额是「截至当前累计」，与昨日全天不可直接同比，改为展示进度占比
+    const intradayCompare = ['open', 'break'].includes(sessionState(primary.time).session);
     const hottest = [...sentiment.factors]
       .filter((factor) => factor.available)
       .sort((a, b) => b.percentile - a.percentile)
@@ -788,7 +829,9 @@ export class LiveProvider implements MarketDataProvider {
         text:
           volumeDelta === null
             ? `成交额 ${(turnover / 10000).toFixed(2)} 万亿元，日K样本不足，同比暂缺。`
-            : `成交额 ${(turnover / 10000).toFixed(2)} 万亿元，较上一交易日${volumeDelta >= 0 ? '放量' : '缩量'} ${Math.abs(round(volumeDelta, 1))}%。`,
+            : intradayCompare
+              ? `成交额 ${(turnover / 10000).toFixed(2)} 万亿元，盘中累计，约为上一交易日全天（估算）的 ${round((turnover / prevTurnover) * 100, 1)}%。`
+              : `成交额 ${(turnover / 10000).toFixed(2)} 万亿元，较上一交易日${volumeDelta >= 0 ? '放量' : '缩量'} ${Math.abs(round(volumeDelta, 1))}%。`,
       },
       {
         id: 'sentiment',
@@ -830,7 +873,7 @@ export class LiveProvider implements MarketDataProvider {
         temperature: sentiment.temperature,
         emotion: sentiment.emotion,
       },
-      distribution: buildDistribution(active, limitUpCodes),
+      distribution: buildDistribution(active, limitUpCodes, limitDownCodes),
       intraday: {
         index: '上证指数',
         prevClose: round(primary.prevClose, 2),
@@ -1078,6 +1121,7 @@ export class LiveProvider implements MarketDataProvider {
       marginBalance: liquidity?.marginBalance ?? DEMO.flow.marginBalance,
       marginHistory: liquidity?.marginHistory ?? [],
       northboundTurnover: liquidity?.northboundTurnover ?? DEMO.flow.northboundTurnover,
+      northboundHistory: liquidity?.northboundHistory ?? [],
       history,
       rangeLabel: has20d ? '20日累计' : '10日累计',
       liquidityDate: liquidity?.date,
@@ -1226,6 +1270,7 @@ export class LiveProvider implements MarketDataProvider {
       marginBalance: liquidity?.marginBalance ?? DEMO.flow.marginBalance,
       marginHistory: liquidity?.marginHistory ?? [],
       northboundTurnover: liquidity?.northboundTurnover ?? DEMO.flow.northboundTurnover,
+      northboundHistory: liquidity?.northboundHistory ?? [],
       history,
       rangeLabel: '20日累计',
       liquidityDate: liquidity?.date,
@@ -1639,6 +1684,47 @@ export class LiveProvider implements MarketDataProvider {
 
   async getUniverse(): Promise<UniversePayload> {
     return DEMO.universe;
+  }
+
+  /* --------------------------------- 风险 ---------------------------------- */
+
+  /**
+   * 描述型风险雷达：六轴当前状态 + 观察项。
+   * 波动/趋势用沪深300日K，广度/拥挤复用盘面总览，杠杆用两融披露值；
+   * PCR/信用利差只作为观察项，不参与状态判定。
+   */
+  getRisk(): Promise<RiskPayload> {
+    return this.cache.get('risk', 60_000, async () => {
+      const [overview, stocks, hs300, shBars, szBars, liquidity, pcr, credit] = await Promise.all([
+        this.getOverview(),
+        this.stocks().catch(() => [] as sina.SinaStock[]),
+        this.kline('sh000300', 320).catch(() => [] as qq.DailyBar[]),
+        this.kline('sh000001', 320).catch(() => [] as qq.DailyBar[]),
+        this.kline('sz399106', 320).catch(() => [] as qq.DailyBar[]),
+        this.liquidity().catch(() => null),
+        fetchPcrSnapshot(),
+        fetchCreditSnapshot(),
+      ]);
+
+      return buildRiskPayload({
+        overview,
+        stocks,
+        hs300,
+        shBars,
+        szBars,
+        liquidity,
+        pcr,
+        credit,
+        session: overview.session,
+        sessionLabel: overview.sessionLabel,
+      });
+    });
+  }
+
+  /* --------------------------------- 期指 ---------------------------------- */
+
+  async getFutures(): Promise<FuturesPayload> {
+    return this.cache.get('futures', 20_000, () => buildFuturesPayload());
   }
 
   /* --------------------------------- 检索 ---------------------------------- */

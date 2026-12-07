@@ -408,6 +408,7 @@ export function FlowPage() {
   // 两融/北向为交易所滞后披露数据：有 liquidityDate 即表示取到该日真实值（通常为上一交易日）
   const liquidityNote = data.liquidityDate ? `${data.liquidityDate.slice(5)} 真实值` : null;
   const marginHistory = data.marginHistory ?? [];
+  const northboundHistory = data.northboundHistory ?? [];
   const orderNote = isLive
     ? emFlow
       ? '亿元 · 东财真实四档'
@@ -477,9 +478,26 @@ export function FlowPage() {
         </div>
         <div className="stat-band-item">
           <span className="label">北向成交额</span>
-          <span className="stat-band-value num">{fmt(data.northboundTurnover, 0)}</span>
+          <div className="stat-band-value-row">
+            <span className="stat-band-value num">{fmt(data.northboundTurnover, 0)}</span>
+            {northboundHistory.length > 1 && (
+              <span
+                className="stat-band-spark"
+                aria-hidden="true"
+                title="北向成交额走势 · 成交总额，非净流入"
+              >
+                <Sparkline
+                  data={northboundHistory.map((point) => point.turnover)}
+                  height={26}
+                  tone="brass"
+                  strokeWidth={1.1}
+                />
+              </span>
+            )}
+          </div>
           <span className="stat-band-note">
             {liquidityNote ? `亿元 · ${liquidityNote}` : isLive ? '亿元 · 演示占位' : '亿元 · 成交总额（非净流入）'}
+            {northboundHistory.length > 1 ? ` · 近 ${northboundHistory.length} 日成交总额` : ''}
           </span>
         </div>
         <div className="stat-band-item">

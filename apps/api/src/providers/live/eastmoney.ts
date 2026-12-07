@@ -1,7 +1,7 @@
-import { readFile, writeFile } from 'node:fs/promises';
 import https from 'node:https';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DATA_DIR, readJsonFile, writeJsonAtomic } from './storage';
 
 /**
  * 东方财富行业板块资金流适配。
@@ -24,7 +24,9 @@ const REFERER = 'https://data.eastmoney.com/';
 const GAP = 650;
 const HISTORY_GAP = 3_500;
 const TIMEOUT = 9_000;
-const CACHE_FILE = join(tmpdir(), 'a-market-em-industry.json');
+const CACHE_FILE = join(DATA_DIR, 'em-industry.json');
+/** 旧版本落在系统临时目录，会被临时文件清理重置；仅用于一次性迁移 */
+const LEGACY_CACHE_FILE = join(tmpdir(), 'a-market-em-industry.json');
 const SNAPSHOT_TTL = 90_000;
 
 const FIELDS = [
@@ -382,7 +384,9 @@ export async function eastmoneyIndustry(code: string): Promise<string | null> {
 
 /* ------------------------------- 两融 / 北向 ------------------------------- */
 
-const LIQUIDITY_FILE = join(tmpdir(), 'a-market-em-liquidity.json');
+const LIQUIDITY_FILE = join(DATA_DIR, 'em-liquidity.json');
+/** 旧版本落在系统临时目录，会被临时文件清理重置；仅用于一次性迁移 */
+const LEGACY_LIQUIDITY_FILE = join(tmpdir(), 'a-market-em-liquidity.json');
 const LIQUIDITY_TTL = 30 * 60_000;
 const LIQUIDITY_RETRY = 3 * 60_000;
 
@@ -406,6 +410,8 @@ export interface EmLiquidity {
   marginHistory: { date: string; balance: number }[];
   /** 北向（沪股通 + 深股通）成交额，亿元 */
   northboundTurnover: number;
+  /** 近 60 个交易日北向成交额（沪股通 + 深股通合计，亿元），按日期升序；为成交总额，非净流入 */
+  northboundHistory: { date: string; turnover: number }[];
 }
 
 interface LiquidityFile {
@@ -424,9 +430,10 @@ async function fetchLiquidity(): Promise<EmLiquidity> {
   const marginUrl =
     `${DATACENTER}?reportName=RPTA_RZRQ_LSHJ&columns=ALL&sortColumns=DIM_DATE&sortTypes=-1` +
     '&pageNumber=1&pageSize=60&source=WEB&client=WEB';
+  // 多取 60 行即可得到近 60 个交易日的成交额轨迹，请求次数不变。
   const northUrl = (type: string) =>
     `${DATACENTER}?reportName=RPT_MUTUAL_DEAL_HISTORY&columns=ALL&sortColumns=TRADE_DATE&sortTypes=-1` +
-    `&pageNumber=1&pageSize=1&source=WEB&client=WEB&filter=(MUTUAL_TYPE%3D%22${type}%22)`;
+    `&pageNumber=1&pageSize=60&source=WEB&client=WEB&filter=(MUTUAL_TYPE%3D%22${type}%22)`;
 
   // datacenter-web 与 push2 不是同一集群，不受板块接口的突发限流影响，可并行。
   const [margin, sh, sz] = await Promise.all([
@@ -447,15 +454,20 @@ async function fetchLiquidity(): Promise<EmLiquidity> {
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((point) => ({ date: point.date, balance: Math.round(point.balance * 100) / 100 }));
 
-  // DEAL_AMT 单位为百万元，÷100 得到亿元
+  // DEAL_AMT 单位为百万元，÷100 得到亿元；沪股通 / 深股通同一天需合并后再入序列
   const northRows = [...(sh.result?.data ?? []), ...(sz.result?.data ?? [])];
-  const northboundTurnover = northRows.reduce((sum, row) => sum + num(row.DEAL_AMT) / 100, 0);
-  const northDate =
-    northRows
-      .map((row) => String(row.TRADE_DATE ?? '').slice(0, 10))
-      .filter(Boolean)
-      .sort()
-      .pop() ?? '';
+  const northByDate = new Map<string, number>();
+  for (const row of northRows) {
+    const day = String(row.TRADE_DATE ?? '').slice(0, 10);
+    if (!day) continue;
+    northByDate.set(day, (northByDate.get(day) ?? 0) + num(row.DEAL_AMT) / 100);
+  }
+  const northboundHistory = [...northByDate.entries()]
+    .filter(([, turnover]) => turnover > 0)
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([day, turnover]) => ({ date: day, turnover: Math.round(turnover * 100) / 100 }));
+  const northboundTurnover = northboundHistory[northboundHistory.length - 1]?.turnover ?? 0;
+  const northDate = northboundHistory[northboundHistory.length - 1]?.date ?? '';
 
   const date = northDate || marginDate;
   if (!(marginBalance > 0) || !(northboundTurnover > 0) || !date) {
@@ -466,6 +478,7 @@ async function fetchLiquidity(): Promise<EmLiquidity> {
     marginBalance: Math.round(marginBalance * 100) / 100,
     marginHistory,
     northboundTurnover: Math.round(northboundTurnover * 100) / 100,
+    northboundHistory,
   };
 }
 
@@ -483,23 +496,25 @@ export async function eastmoneyLiquidity(): Promise<EmLiquidity | null> {
     try {
       const value = await fetchLiquidity();
       liquidityMemo = { at: Date.now(), value };
-      await writeFile(
-        LIQUIDITY_FILE,
-        JSON.stringify({ savedAt: new Date().toISOString(), value }),
-        'utf8',
-      ).catch(() => undefined);
+      await writeJsonAtomic(LIQUIDITY_FILE, { savedAt: new Date().toISOString(), value }).catch(
+        () => undefined,
+      );
       return value;
     } catch (error) {
       console.warn('[eastmoney] 两融/北向刷新失败，回退磁盘缓存', error);
       let value: EmLiquidity | null = null;
-      try {
-        const parsed = JSON.parse(await readFile(LIQUIDITY_FILE, 'utf8')) as LiquidityFile;
-        // 兼容旧缓存：升级前写入的文件没有 marginHistory，缺失时按空序列处理
-        if (parsed.value?.date && parsed.value.marginBalance > 0) {
-          value = { ...parsed.value, marginHistory: parsed.value.marginHistory ?? [] };
-        }
-      } catch {
-        // 无磁盘缓存则交给调用方回退演示值
+      let parsed = await readJsonFile<LiquidityFile>(LIQUIDITY_FILE);
+      if (!parsed) {
+        parsed = await readJsonFile<LiquidityFile>(LEGACY_LIQUIDITY_FILE);
+        if (parsed) await writeJsonAtomic(LIQUIDITY_FILE, parsed).catch(() => undefined);
+      }
+      // 无磁盘缓存则交给调用方回退演示值；旧缓存缺少历史序列时按空序列处理
+      if (parsed?.value?.date && parsed.value.marginBalance > 0) {
+        value = {
+          ...parsed.value,
+          marginHistory: parsed.value.marginHistory ?? [],
+          northboundHistory: parsed.value.northboundHistory ?? [],
+        };
       }
       liquidityMemo = { at: Date.now(), value };
       return value;
@@ -529,16 +544,17 @@ export class EastmoneyIndustry {
     if (this.loaded) return;
     if (this.loading) return this.loading;
     this.loading = (async () => {
-      try {
-        const raw = await readFile(CACHE_FILE, 'utf8');
-        const parsed = JSON.parse(raw) as EmCacheFile;
+      let parsed = await readJsonFile<EmCacheFile>(CACHE_FILE);
+      if (!parsed) {
+        parsed = await readJsonFile<EmCacheFile>(LEGACY_CACHE_FILE);
+        if (parsed) await writeJsonAtomic(CACHE_FILE, parsed).catch(() => undefined);
+      }
+      if (parsed) {
         if (Array.isArray(parsed.flows) && parsed.flows.length >= 50) {
           this.flows = parsed.flows;
           this.savedAt = Date.parse(parsed.savedAt ?? '') || 0;
         }
         if (parsed.history) this.history = parsed.history;
-      } catch {
-        // 无缓存：等待后台刷新
       }
       this.loaded = true;
     })();
@@ -699,15 +715,11 @@ export class EastmoneyIndustry {
 
   private async persist(): Promise<void> {
     try {
-      await writeFile(
-        CACHE_FILE,
-        JSON.stringify({
-          savedAt: new Date(this.savedAt).toISOString(),
-          flows: this.flows,
-          history: this.history,
-        }),
-        'utf8',
-      );
+      await writeJsonAtomic(CACHE_FILE, {
+        savedAt: new Date(this.savedAt).toISOString(),
+        flows: this.flows,
+        history: this.history,
+      });
     } catch (error) {
       console.warn('[eastmoney] 行业快照写盘失败', error);
     }

@@ -381,7 +381,13 @@ function CandleChart({ candles, visibleCount, height = 424 }: { candles: Candle[
       )}
 
       {hover !== null && hoverCandle && (
-        <div className="chart-tip" style={{ left: clamp(chart.x(hover), 96, width - 96), top: 112 }}>
+        <div
+          className={cx('chart-tip', chart.x(hover) > width / 2 ? 'side-left' : 'side-right')}
+          style={{
+            left: chart.x(hover),
+            top: clamp(chart.y(hoverCandle.close), 64, volTop + volH - 58),
+          }}
+        >
           <div className="tip-title">{hoverCandle.date}</div>
           <div className="tip-row">
             <span>开盘 / 收盘</span>

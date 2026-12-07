@@ -1,9 +1,11 @@
 import type {
   CyclePayload,
   FlowPayload,
+  FuturesPayload,
   MainlinePayload,
   MarketOverview,
   MarketTape,
+  RiskPayload,
   SearchItem,
   StockPayload,
   StockSummary,
@@ -29,6 +31,8 @@ export interface MarketDataProvider {
   getStock(code: string): Promise<StockPayload | null>;
   getCycle(): Promise<CyclePayload>;
   getUniverse(): Promise<UniversePayload>;
+  getRisk(): Promise<RiskPayload>;
+  getFutures(): Promise<FuturesPayload>;
   search(keyword: string): Promise<SearchItem[]>;
 }
 

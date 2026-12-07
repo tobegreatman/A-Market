@@ -133,6 +133,14 @@ export class FallbackProvider implements MarketDataProvider {
     return this.attempt('universe', () => this.live.getUniverse(), () => this.demo.getUniverse());
   }
 
+  getRisk() {
+    return this.attempt('risk', () => this.live.getRisk(), () => this.demo.getRisk());
+  }
+
+  getFutures() {
+    return this.attempt('futures', () => this.live.getFutures(), () => this.demo.getFutures());
+  }
+
   search(keyword: string) {
     return this.attempt('search', () => this.live.search(keyword), () => this.demo.search(keyword));
   }

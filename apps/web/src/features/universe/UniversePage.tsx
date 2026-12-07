@@ -265,7 +265,7 @@ export function UniversePage() {
     return (
       <div className="page">
         <PageHeader
-          serial="06"
+          serial="08"
           kicker="KNOWLEDGE GRAPH / 知识"
           title="知识宇宙"
           deck="宏观、产业、公司与方法，在同一个坐标系里彼此连接。"
@@ -317,7 +317,7 @@ export function UniversePage() {
   return (
     <div className="page">
       <PageHeader
-        serial="06"
+        serial="08"
         kicker="KNOWLEDGE GRAPH / 知识"
         title="知识宇宙"
         deck="宏观、产业、公司与方法，在同一个坐标系里彼此连接。沿着一条边走下去，就是一次完整的研究路径。"

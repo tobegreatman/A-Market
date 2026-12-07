@@ -291,11 +291,15 @@ export function shanghaiDate(): string {
   return `${pick('year')}${pick('month')}${pick('day')}`;
 }
 
-async function getLimitPool(api: 'getTopicZTPool' | 'getTopicZBPool', date?: string): Promise<LimitPool> {
+async function getLimitPool(
+  api: 'getTopicZTPool' | 'getTopicZBPool' | 'getTopicDTPool',
+  date?: string,
+  sort = 'fbt:asc',
+): Promise<LimitPool> {
   const day = date ?? shanghaiDate();
   const url =
     `${PUSH2EX}/${api}?ut=${PUSH2EX_TOKEN}&dpt=wz.ztzt&Pageindex=0&pagesize=500` +
-    `&sort=fbt%3Aasc&date=${day}`;
+    `&sort=${encodeURIComponent(sort)}&date=${day}`;
   const json = await requestJson<{
     data?: { tc?: number; qdate?: number; pool?: Record<string, unknown>[] };
   }>(url, { referer: 'https://quote.eastmoney.com/' });
@@ -325,6 +329,11 @@ export function getLimitUpPool(date?: string): Promise<LimitPool> {
 
 export function getBrokenPool(date?: string): Promise<LimitPool> {
   return getLimitPool('getTopicZBPool', date);
+}
+
+/** 跌停池：以交易所收盘封单口径为准，避免用涨跌幅倒推造成的 ST/除权误判 */
+export function getLimitDownPool(date?: string): Promise<LimitPool> {
+  return getLimitPool('getTopicDTPool', date, 'fund:asc');
 }
 
 /** 板块成分（默认按流通市值降序，取前 100，用于估算自由流通市值与领涨股） */
