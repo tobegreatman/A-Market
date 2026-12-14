@@ -9,9 +9,11 @@ import {
   BrandMark,
   CycleIcon,
   FlowIcon,
+  FuturesIcon,
   MainlineIcon,
   MoonIcon,
   OverviewIcon,
+  RiskIcon,
   SearchIcon,
   StockIcon,
   SunIcon,
@@ -24,8 +26,10 @@ const NAV_ITEMS = [
   { path: '/flow', label: '资金', idx: '02', icon: FlowIcon },
   { path: '/mainlines', label: '主线', idx: '03', icon: MainlineIcon },
   { path: '/stocks', label: '个股', idx: '04', icon: StockIcon },
-  { path: '/cycle', label: '周期', idx: '05', icon: CycleIcon },
-  { path: '/universe', label: '宇宙', idx: '06', icon: UniverseIcon },
+  { path: '/risk', label: '风险', idx: '05', icon: RiskIcon },
+  { path: '/futures', label: '期指', idx: '06', icon: FuturesIcon },
+  { path: '/cycle', label: '周期', idx: '07', icon: CycleIcon },
+  { path: '/universe', label: '宇宙', idx: '08', icon: UniverseIcon },
 ];
 
 const MOTES = [
@@ -208,7 +212,7 @@ export function Shell() {
             <span className="dot" style={online === false ? { background: 'var(--text-4)', animation: 'none' } : undefined} />
             <span>{online === null ? '…' : online ? 'API' : 'LOCAL'}</span>
           </div>
-          <span className="rail-vertical">STRUCTURE · A-SHARE</span>
+          <span className="rail-vertical">· A-SHARE</span>
         </div>
       </aside>
 

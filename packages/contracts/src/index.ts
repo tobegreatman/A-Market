@@ -1,5 +1,30 @@
 export * from './types';
 export {
+  RISK_MODEL_VERSION,
+  RISK_VALIDATION_BOARD,
+  RISK_CAVEATS,
+  RISK_STATE_LABEL,
+  RISK_AXIS_STATE_LABEL,
+  RISK_VALIDATION_LABEL,
+  classifyRiskState,
+  riskStateFromScore,
+} from './risk';
+export type {
+  RiskAxis,
+  RiskAxisKey,
+  RiskCoverage,
+  RiskEpisode,
+  RiskEpisodeLevel,
+  RiskHistoryPoint,
+  RiskObservation,
+  RiskPayload,
+  RiskReading,
+  RiskState,
+  RiskSubSignal,
+  RiskValidation,
+  RiskValidationRow,
+} from './risk';
+export {
   SENTIMENT_VERSION,
   SENTIMENT_WINDOW,
   SENTIMENT_FACTORS,
@@ -12,6 +37,28 @@ export {
   sentimentWeightSum,
 } from './sentiment';
 export type { SentimentDay, SentimentFactorDef, SentimentFactorKey, SentimentInput } from './sentiment';
+export {
+  FUTURES_MODEL_VERSION,
+  FUTURES_BACKFILL_DAYS,
+  FUTURES_HISTORY_LIMIT,
+  FUTURES_PRODUCT_META,
+  FUTURES_PRODUCT_KEYS,
+  FUTURES_CAVEATS,
+} from './futures';
+export type {
+  FuturesBasisSnapshot,
+  FuturesContractRow,
+  FuturesHistoryStatus,
+  FuturesPayload,
+  FuturesPositionSnapshot,
+  FuturesProduct,
+  FuturesProductKey,
+  FuturesProductMeta,
+  FuturesQuoteSnapshot,
+  FuturesSeat,
+  FuturesSeats,
+  FuturesTrendPoint,
+} from './futures';
 export {
   THEME_MODEL_VERSION,
   STAGE_HISTORY_MIN,

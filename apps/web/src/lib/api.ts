@@ -2,9 +2,11 @@ import {
   buildMockDataset,
   type CyclePayload,
   type FlowPayload,
+  type FuturesPayload,
   type MainlinePayload,
   type MarketOverview,
   type MarketTape,
+  type RiskPayload,
   type SearchItem,
   type StockPayload,
   type StockSummary,
@@ -118,6 +120,8 @@ export const api = {
   },
   cycle: () => withFallback<CyclePayload>('/cycle', () => local().cycle),
   universe: () => withFallback<UniversePayload>('/universe', () => local().universe),
+  risk: () => getJson<RiskPayload>('/risk', 25000),
+  futures: () => getJson<FuturesPayload>('/futures', 35000),
   search: async (keyword: string): Promise<SearchItem[]> => {
     try {
       const payload = await getJson<{ items: SearchItem[] }>(`/search?q=${encodeURIComponent(keyword)}`, 2500);

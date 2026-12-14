@@ -74,6 +74,14 @@ export class MarketService {
     return this.cached('universe', () => this.provider.getUniverse(), 10 * 60_000);
   }
 
+  getRisk() {
+    return this.cached('risk', () => this.provider.getRisk(), 60_000);
+  }
+
+  getFutures() {
+    return this.cached('futures', () => this.provider.getFutures(), 20_000);
+  }
+
   search(keyword: string) {
     return this.cached(`search:${keyword}`, () => this.provider.search(keyword), 10_000);
   }

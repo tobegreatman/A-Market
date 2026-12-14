@@ -792,6 +792,24 @@ export class LiveProvider implements MarketDataProvider {
     const positiveSum = inflowSectors.reduce((sum, sector) => sum + sector.netInflow, 0);
     const topTwoSum = topTwo.reduce((sum, sector) => sum + sector.netInflow, 0);
     const ratio = down > 0 ? up / down : null;
+    // 涨跌比只看家数，需配合中位涨幅与两端家数，才能区分「普涨」与「权重拉抬的分化」
+    const medianPct = active.length > 0 ? median(active.map((stock) => stock.changePct)) : 0;
+    const strongUp = active.filter((stock) => stock.changePct >= 5).length;
+    const strongDown = active.filter((stock) => stock.changePct <= -5).length;
+    const breadthVerdict =
+      ratio === null
+        ? '涨跌比暂缺'
+        : ratio >= 1.2 && medianPct >= 0.5 && strongUp >= strongDown * 1.5
+          ? '普涨'
+          : ratio <= 0.8 && medianPct <= -0.5 && strongDown >= strongUp * 1.5
+            ? '普跌'
+            : ratio > 1 && medianPct < 0
+              ? '权重拉抬型分化'
+              : ratio < 1 && medianPct > 0
+                ? '权重拖累型分化'
+                : ratio >= 1
+                  ? '结构性偏多'
+                  : '结构性偏空';
     const volumeDelta =
       turnoverEstimate.available && prevTurnover > 0
         ? ((turnover - prevTurnover) / prevTurnover) * 100
@@ -821,7 +839,9 @@ export class LiveProvider implements MarketDataProvider {
         text:
           ratio === null
             ? `下跌家数为 0，涨跌比暂缺；上涨家数占 ${active.length > 0 ? round((up / active.length) * 100, 1) : 0}%，赚钱效应${up > down ? '偏强' : '偏弱'}。`
-            : `涨跌比 ${round(ratio, 2)}，上涨家数占 ${active.length > 0 ? round((up / active.length) * 100, 1) : 0}%，赚钱效应${up > down ? '偏强' : '偏弱'}。`,
+            : active.length < 1000
+              ? `涨跌比 ${round(ratio, 2)}（涨 ${up} / 跌 ${down}），样本家数不足，暂不判断结构。`
+              : `涨跌比 ${round(ratio, 2)}（涨 ${up} / 跌 ${down}），中位涨幅 ${medianPct >= 0 ? '+' : ''}${round(medianPct, 2)}%；涨幅≥5% ${strongUp} 家 vs ≤-5% ${strongDown} 家，判断为${breadthVerdict}。`,
       },
       {
         id: 'turnover',

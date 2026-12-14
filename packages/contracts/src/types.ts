@@ -267,6 +267,8 @@ export interface FlowPayload {
   /** 近 60 个交易日两融余额（RZRQYE，亿元），按日期升序；缺省表示历史不可用 */
   marginHistory?: { date: string; balance: number }[];
   northboundTurnover: number;
+  /** 近 60 个交易日北向成交额（沪股通 + 深股通合计，亿元），按日期升序；成交总额，非净流入；缺省表示历史不可用 */
+  northboundHistory?: { date: string; turnover: number }[];
   history: {
     dates: string[];
     /** 轨迹系列只用中性分类色：红/绿专用于涨跌方向，避免颜色被误读 */

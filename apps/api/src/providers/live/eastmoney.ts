@@ -301,6 +301,13 @@ function parseFlowDay(line: string): EmFlowDay | null {
   };
 }
 
+/** 今日四档是否已产生真实数据：盘前/开盘初期东财会返回全 0 的今日字段，不能冒充实时。 */
+function hasIntraday(flows: EmBoardFlow[] | null): boolean {
+  return Boolean(
+    flows?.some((flow) => flow.mainNet !== 0 || flow.superNet !== 0 || flow.largeNet !== 0),
+  );
+}
+
 /* -------------------------------- 数据请求 -------------------------------- */
 
 /** 行业板块快照：每页上限 100，取两页拼成完整清单。 */
@@ -567,7 +574,8 @@ export class EastmoneyIndustry {
 
   /** 盘中若快照不是今天的，则不能冒充“今日实时”，交给新浪回退。 */
   private usable(): boolean {
-    if (!this.flows) return false;
+    // 今日四档全 0 的快照（盘前/开盘初期）同样不能冒充实时
+    if (!this.flows || !hasIntraday(this.flows)) return false;
     const clock = shanghaiClock();
     const saved = new Date(this.savedAt);
     const savedDate = new Intl.DateTimeFormat('en-CA', {
@@ -699,10 +707,12 @@ export class EastmoneyIndustry {
     this.refreshing = (async () => {
       try {
         const flows = await fetchBoardPages();
-        if (flows.length >= 50) {
+        if (flows.length >= 50 && hasIntraday(flows)) {
           this.flows = flows;
           this.savedAt = Date.now();
           await this.persist();
+        } else if (flows.length >= 50) {
+          console.warn('[eastmoney] 今日四档全为 0（盘前/开盘初期），不覆盖上一份有效快照');
         }
       } catch (error) {
         console.warn('[eastmoney] 行业板块快照刷新失败，沿用旧缓存/新浪回退', error);

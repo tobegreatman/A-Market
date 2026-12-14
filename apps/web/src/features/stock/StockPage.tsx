@@ -133,76 +133,86 @@ function StockSwitcher({
 
   return (
     <div className="stock-switch">
-      <span className="label">自选</span>
-      {watchlist.length === 0 ? (
-        <span className="stock-switch-empty">暂无收藏 · 点右侧 ☆ 加入</span>
-      ) : (
-        watchlist.map((item) => (
-          <span key={item.code} className={cx('stock-chip', 'stock-chip--watch', item.code === code && 'active')}>
-            <Link to={`/stocks/${item.code}`}>
+      <div className="stock-switch-row">
+        <span className="label">自选</span>
+        <div className="stock-chip-list stock-chip-list--watch">
+          {watchlist.length === 0 ? (
+            <span className="stock-switch-empty">暂无收藏 · 搜索添加或收藏当前</span>
+          ) : (
+            watchlist.map((item) => (
+              <span key={item.code} className={cx('stock-chip', 'stock-chip--watch', item.code === code && 'active')}>
+                <Link to={`/stocks/${item.code}`}>
+                  {item.name}
+                  <span className="num">{item.code}</span>
+                </Link>
+                <button
+                  type="button"
+                  className="stock-chip-remove"
+                  onClick={() => onRemove(item.code)}
+                  aria-label={`移除 ${item.name}`}
+                >
+                  ×
+                </button>
+              </span>
+            ))
+          )}
+        </div>
+        <div className="watch-tools">
+          <div className="watch-search" ref={boxRef}>
+            <input
+              className="watch-search-input"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setOpen(true);
+              }}
+              onFocus={() => setOpen(true)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && results[0]) {
+                  event.preventDefault();
+                  pick(results[0]);
+                } else if (event.key === 'Escape') {
+                  setQuery('');
+                  setOpen(false);
+                }
+              }}
+              placeholder={full ? `自选已满 ${MAX_WATCH} 只` : '＋ 搜索添加自选'}
+              aria-label="搜索添加自选"
+              disabled={full}
+            />
+            {open && query.trim() && !full && (
+              <div className="watch-search-pop">
+                {results.length === 0 ? (
+                  <div className="watch-search-empty">无匹配个股</div>
+                ) : (
+                  results.map((item) => (
+                    <button key={item.id} type="button" className="watch-search-item" onClick={() => pick(item)}>
+                      <span>{item.label.replace(/\s*\d{6}\s*$/, '')}</span>
+                      <span className="num">{item.href?.split('/').filter(Boolean).pop()}</span>
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
+          {canWatch && (
+            <button type="button" className={cx('watch-toggle', watched && 'active')} onClick={onToggle}>
+              {watched ? '★ 已收藏' : '☆ 收藏'}
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="stock-switch-row stock-switch-row--hot">
+        <span className="label">热门</span>
+        <div className="stock-chip-list stock-chip-list--hot">
+          {hot.map((item) => (
+            <Link key={item.code} to={`/stocks/${item.code}`} className={cx('stock-chip', item.code === code && 'active')}>
               {item.name}
               <span className="num">{item.code}</span>
             </Link>
-            <button
-              type="button"
-              className="stock-chip-remove"
-              onClick={() => onRemove(item.code)}
-              aria-label={`移除 ${item.name}`}
-            >
-              ×
-            </button>
-          </span>
-        ))
-      )}
-      <span className="label stock-switch-hot">热门</span>
-      {hot.map((item) => (
-        <Link key={item.code} to={`/stocks/${item.code}`} className={cx('stock-chip', item.code === code && 'active')}>
-          {item.name}
-          <span className="num">{item.code}</span>
-        </Link>
-      ))}
-      <div className="watch-search" ref={boxRef}>
-        <input
-          className="watch-search-input"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setOpen(true);
-          }}
-          onFocus={() => setOpen(true)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && results[0]) {
-              event.preventDefault();
-              pick(results[0]);
-            } else if (event.key === 'Escape') {
-              setQuery('');
-              setOpen(false);
-            }
-          }}
-          placeholder={full ? `自选已满 ${MAX_WATCH} 只` : '＋ 搜索添加自选'}
-          aria-label="搜索添加自选"
-          disabled={full}
-        />
-        {open && query.trim() && !full && (
-          <div className="watch-search-pop">
-            {results.length === 0 ? (
-              <div className="watch-search-empty">无匹配个股</div>
-            ) : (
-              results.map((item) => (
-                <button key={item.id} type="button" className="watch-search-item" onClick={() => pick(item)}>
-                  <span>{item.label.replace(/\s*\d{6}\s*$/, '')}</span>
-                  <span className="num">{item.href?.split('/').filter(Boolean).pop()}</span>
-                </button>
-              ))
-            )}
-          </div>
-        )}
+          ))}
+        </div>
       </div>
-      {canWatch && (
-        <button type="button" className={cx('watch-toggle', watched && 'active')} onClick={onToggle}>
-          {watched ? '★ 已收藏' : '☆ 收藏'}
-        </button>
-      )}
     </div>
   );
 }
@@ -870,8 +880,62 @@ export function StockPage() {
           </div>
         </Panel>
 
+        <Panel idx="05" title="关联标的" sub="CORRELATION" className="span-4" bodyClass="tight" foot={<span>20 日收益率相关系数</span>}>
+          {peers.length === 0 ? (
+            <div className="panel-note">暂无关联标的的实时相关性数据</div>
+          ) : (
+            <div className="peer-list">
+              {peers.map((peer) => (
+                <div className="peer-row" key={peer.code}>
+                  <span className="peer-name">
+                    <Link to={`/stocks/${peer.code}`}>{peer.name}</Link>
+                    <span className="peer-code">{peer.code}</span>
+                  </span>
+                  <Meter value={peer.corr} max={1} tone="steel" height={3} />
+                  <span className="num peer-corr">{peer.corr.toFixed(2)}</span>
+                  <span className={cx('num', peer.changePct >= 0 ? 'text-up' : 'text-down')}>{pct(peer.changePct)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </Panel>
+      </div>
+
+      <div className="grid">
         <Panel
-          idx="05"
+          idx="06"
+          title="龙虎榜"
+          sub="DRAGON LIST"
+          className="span-4"
+          bodyClass="tight"
+          aside={isLive ? <SourceTag source={provenance.lhb} /> : undefined}
+          foot={
+            <span>
+              {provenance.lhb === 'missing'
+                ? '未接入龙虎榜数据源'
+                : `${isLive ? '演示占位 · ' : ''}近 5 个交易日机构与游资席位`}
+            </span>
+          }
+        >
+          {lhb.length === 0 ? (
+            <div className="panel-note">
+              {provenance.lhb === 'missing' ? '未接入该标的龙虎榜数据' : '暂无该标的龙虎榜数据'}
+            </div>
+          ) : (
+            <div className="lhb-list">
+              {lhb.map((item) => (
+                <div className="lhb-row" key={`${item.date}-${item.buyer}`}>
+                  <span className="num lhb-date">{item.date}</span>
+                  <span className="lhb-buyer">{item.buyer}</span>
+                  <span className="num text-up">{fmt(item.amount, 2)} 亿</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </Panel>
+
+        <Panel
+          idx="07"
           title="财务摘要"
           sub="FUNDAMENTALS"
           className="span-4"
@@ -912,60 +976,6 @@ export function StockPage() {
                 ))}
               </tbody>
             </table>
-          )}
-        </Panel>
-      </div>
-
-      <div className="grid">
-        <Panel
-          idx="06"
-          title="龙虎榜"
-          sub="DRAGON LIST"
-          className="span-4"
-          bodyClass="tight"
-          aside={isLive ? <SourceTag source={provenance.lhb} /> : undefined}
-          foot={
-            <span>
-              {provenance.lhb === 'missing'
-                ? '未接入龙虎榜数据源'
-                : `${isLive ? '演示占位 · ' : ''}近 5 个交易日机构与游资席位`}
-            </span>
-          }
-        >
-          {lhb.length === 0 ? (
-            <div className="panel-note">
-              {provenance.lhb === 'missing' ? '未接入该标的龙虎榜数据' : '暂无该标的龙虎榜数据'}
-            </div>
-          ) : (
-            <div className="lhb-list">
-              {lhb.map((item) => (
-                <div className="lhb-row" key={`${item.date}-${item.buyer}`}>
-                  <span className="num lhb-date">{item.date}</span>
-                  <span className="lhb-buyer">{item.buyer}</span>
-                  <span className="num text-up">{fmt(item.amount, 2)} 亿</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </Panel>
-
-        <Panel idx="07" title="关联标的" sub="CORRELATION" className="span-4" bodyClass="tight" foot={<span>20 日收益率相关系数</span>}>
-          {peers.length === 0 ? (
-            <div className="panel-note">暂无关联标的的实时相关性数据</div>
-          ) : (
-            <div className="peer-list">
-              {peers.map((peer) => (
-                <div className="peer-row" key={peer.code}>
-                  <span className="peer-name">
-                    <Link to={`/stocks/${peer.code}`}>{peer.name}</Link>
-                    <span className="peer-code">{peer.code}</span>
-                  </span>
-                  <Meter value={peer.corr} max={1} tone="steel" height={3} />
-                  <span className="num peer-corr">{peer.corr.toFixed(2)}</span>
-                  <span className={cx('num', peer.changePct >= 0 ? 'text-up' : 'text-down')}>{pct(peer.changePct)}</span>
-                </div>
-              ))}
-            </div>
           )}
         </Panel>
 

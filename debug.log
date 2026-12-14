@@ -1,0 +1,171 @@
+[14168:23192:1125/163613.944:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[14168:23192:1125/163613.944:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:1
+[14168:23192:1125/163613.944:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[23444:18368:1126/121231.495:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[23444:18368:1126/121231.496:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:1
+[23444:18368:1126/121231.496:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[15684:2704:1126/121453.489:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[15684:2704:1126/121453.489:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:1
+[15684:2704:1126/121453.489:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[9436:29440:1126/121527.618:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[9436:29440:1126/121527.618:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:1
+[9436:29440:1126/121527.618:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[16620:25700:1126/121548.511:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[16620:25700:1126/121548.511:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:1
+[16620:25700:1126/121548.511:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[22892:30584:1126/121616.989:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[22892:30584:1126/121616.989:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:1
+[22892:30584:1126/121616.989:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[22892:30584:1126/121618.481:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[22892:30584:1126/121618.481:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:1
+[22892:30584:1126/121618.481:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[22892:30584:1126/121618.508:WARNING:t_skinfilemap.cpp(100)] SGRenderLog:GetBasePtr_Direct m_mem uninit
+[22892:30584:1126/121618.518:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[22892:30584:1126/121618.518:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:0
+[22892:30584:1126/121618.518:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[22892:30584:1126/121619.545:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[22892:30584:1126/121619.545:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:1
+[22892:30584:1126/121619.545:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[22892:30584:1126/121619.580:WARNING:t_skinfilemap.cpp(100)] SGRenderLog:GetBasePtr_Direct m_mem uninit
+[22892:30584:1126/121619.592:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[22892:30584:1126/121619.592:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:0
+[22892:30584:1126/121619.592:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[22892:30584:1126/121620.456:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[22892:30584:1126/121620.456:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:1
+[22892:30584:1126/121620.456:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[22892:30584:1126/121620.488:WARNING:t_skinfilemap.cpp(100)] SGRenderLog:GetBasePtr_Direct m_mem uninit
+[22892:30584:1126/121620.498:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[22892:30584:1126/121620.498:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:0
+[22892:30584:1126/121620.498:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[18628:25948:1126/121715.515:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[18628:25948:1126/121715.515:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:1
+[18628:25948:1126/121715.515:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[22256:3048:1126/121743.352:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[22256:3048:1126/121743.352:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:1
+[22256:3048:1126/121743.352:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[24808:25984:1126/121858.385:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[24808:25984:1126/121858.385:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:1
+[24808:25984:1126/121858.385:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[29264:23676:1126/122056.740:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[29264:23676:1126/122056.740:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:1
+[29264:23676:1126/122056.740:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[29264:23676:1126/122058.109:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[29264:23676:1126/122058.109:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:1
+[29264:23676:1126/122058.109:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[29264:23676:1126/122058.154:WARNING:t_skinfilemap.cpp(100)] SGRenderLog:GetBasePtr_Direct m_mem uninit
+[29264:23676:1126/122058.171:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[29264:23676:1126/122058.171:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:0
+[29264:23676:1126/122058.171:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[29264:23676:1126/122059.230:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[29264:23676:1126/122059.230:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:1
+[29264:23676:1126/122059.230:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[29264:23676:1126/122059.277:WARNING:t_skinfilemap.cpp(100)] SGRenderLog:GetBasePtr_Direct m_mem uninit
+[29264:23676:1126/122059.289:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[29264:23676:1126/122059.289:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:0
+[29264:23676:1126/122059.289:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[29264:23676:1126/122100.058:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[29264:23676:1126/122100.058:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:1
+[29264:23676:1126/122100.058:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[29264:23676:1126/122100.101:WARNING:t_skinfilemap.cpp(100)] SGRenderLog:GetBasePtr_Direct m_mem uninit
+[29264:23676:1126/122100.116:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime3513a3bcd47
+[29264:23676:1126/122100.116:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:0
+[29264:23676:1126/122100.116:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:6
+[23600:28280:1126/134803.741:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v7.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v7.filemap.sogouime3513a3bcd47
+[23600:28280:1126/134803.741:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:1
+[23600:28280:1126/134803.741:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:7
+[29224:22996:1126/152257.830:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v7.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v7.filemap.sogouime3513a3bcd47
+[29224:22996:1126/152257.830:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:1
+[29224:22996:1126/152257.830:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:7
+[22864:2680:1126/152731.055:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v7.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v7.filemap.sogouime3513a3bcd47
+[22864:2680:1126/152731.055:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:1
+[22864:2680:1126/152731.055:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:7
+[17620:28768:1126/152732.656:WARNING:t_skinfilemap.cpp(56)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v7.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v7.filemap.sogouime3513a3bcd47
+[17620:28768:1126/152732.656:WARNING:t_skinfilemap.cpp(65)] SGRenderLog:CheckUpdate finish: old version:1
+[17620:28768:1126/152732.656:WARNING:t_skinfilemap.cpp(67)] SGRenderLog:CheckUpdate finish: new version:7
+[15380:6452:1129/204835.225:WARNING:t_skinfilemap.cpp(61)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v3.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v3.filemap.sogouime5858a3bcd47
+[15380:6452:1129/204835.225:WARNING:t_skinfilemap.cpp(70)] SGRenderLog:CheckUpdate finish: old version:1
+[15380:6452:1129/204835.225:WARNING:t_skinfilemap.cpp(72)] SGRenderLog:CheckUpdate finish: new version:3
+[14284:15004:1129/204908.441:WARNING:t_skinfilemap.cpp(61)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v3.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v3.filemap.sogouime5858a3bcd47
+[14284:15004:1129/204908.441:WARNING:t_skinfilemap.cpp(70)] SGRenderLog:CheckUpdate finish: old version:1
+[14284:15004:1129/204908.441:WARNING:t_skinfilemap.cpp(72)] SGRenderLog:CheckUpdate finish: new version:3
+[14284:15004:1129/204909.830:WARNING:t_skinfilemap.cpp(61)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v3.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v3.filemap.sogouime5858a3bcd47
+[14284:15004:1129/204909.830:WARNING:t_skinfilemap.cpp(70)] SGRenderLog:CheckUpdate finish: old version:1
+[14284:15004:1129/204909.830:WARNING:t_skinfilemap.cpp(72)] SGRenderLog:CheckUpdate finish: new version:3
+[14284:15004:1129/204909.849:WARNING:t_skinfilemap.cpp(105)] SGRenderLog:GetBasePtr_Direct m_mem uninit
+[14284:15004:1129/204910.701:WARNING:t_skinfilemap.cpp(61)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v3.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v3.filemap.sogouime5858a3bcd47
+[14284:15004:1129/204910.701:WARNING:t_skinfilemap.cpp(70)] SGRenderLog:CheckUpdate finish: old version:1
+[14284:15004:1129/204910.701:WARNING:t_skinfilemap.cpp(72)] SGRenderLog:CheckUpdate finish: new version:3
+[14284:15004:1129/204910.720:WARNING:t_skinfilemap.cpp(105)] SGRenderLog:GetBasePtr_Direct m_mem uninit
+[15772:2788:1129/204931.601:WARNING:t_skinfilemap.cpp(61)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v3.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v3.filemap.sogouime5858a3bcd47
+[15772:2788:1129/204931.601:WARNING:t_skinfilemap.cpp(70)] SGRenderLog:CheckUpdate finish: old version:1
+[15772:2788:1129/204931.601:WARNING:t_skinfilemap.cpp(72)] SGRenderLog:CheckUpdate finish: new version:3
+[1864:4768:1129/205048.198:WARNING:t_skinfilemap.cpp(61)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v3.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v3.filemap.sogouime5858a3bcd47
+[1864:4768:1129/205048.198:WARNING:t_skinfilemap.cpp(70)] SGRenderLog:CheckUpdate finish: old version:1
+[1864:4768:1129/205048.198:WARNING:t_skinfilemap.cpp(72)] SGRenderLog:CheckUpdate finish: new version:3
+[19648:16412:1129/205055.120:WARNING:t_skinfilemap.cpp(61)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v3.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v3.filemap.sogouime5858a3bcd47
+[19648:16412:1129/205055.120:WARNING:t_skinfilemap.cpp(70)] SGRenderLog:CheckUpdate finish: old version:1
+[19648:16412:1129/205055.120:WARNING:t_skinfilemap.cpp(72)] SGRenderLog:CheckUpdate finish: new version:3
+[19648:16412:1129/205056.381:WARNING:t_skinfilemap.cpp(61)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v3.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v3.filemap.sogouime5858a3bcd47
+[19648:16412:1129/205056.381:WARNING:t_skinfilemap.cpp(70)] SGRenderLog:CheckUpdate finish: old version:1
+[19648:16412:1129/205056.381:WARNING:t_skinfilemap.cpp(72)] SGRenderLog:CheckUpdate finish: new version:3
+[19648:16412:1129/205056.401:WARNING:t_skinfilemap.cpp(105)] SGRenderLog:GetBasePtr_Direct m_mem uninit
+[19648:16412:1129/205057.037:WARNING:t_skinfilemap.cpp(61)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v3.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v3.filemap.sogouime5858a3bcd47
+[19648:16412:1129/205057.037:WARNING:t_skinfilemap.cpp(70)] SGRenderLog:CheckUpdate finish: old version:1
+[19648:16412:1129/205057.037:WARNING:t_skinfilemap.cpp(72)] SGRenderLog:CheckUpdate finish: new version:3
+[19648:16412:1129/205057.056:WARNING:t_skinfilemap.cpp(105)] SGRenderLog:GetBasePtr_Direct m_mem uninit
+[19648:16412:1129/205057.604:WARNING:t_skinfilemap.cpp(61)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v3.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v3.filemap.sogouime5858a3bcd47
+[19648:16412:1129/205057.605:WARNING:t_skinfilemap.cpp(70)] SGRenderLog:CheckUpdate finish: old version:1
+[19648:16412:1129/205057.605:WARNING:t_skinfilemap.cpp(72)] SGRenderLog:CheckUpdate finish: new version:3
+[19648:16412:1129/205057.624:WARNING:t_skinfilemap.cpp(105)] SGRenderLog:GetBasePtr_Direct m_mem uninit
+[14588:11108:1129/211305.131:WARNING:t_skinfilemap.cpp(61)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v3.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v3.filemap.sogouime5858a3bcd47
+[14588:11108:1129/211305.131:WARNING:t_skinfilemap.cpp(70)] SGRenderLog:CheckUpdate finish: old version:1
+[14588:11108:1129/211305.131:WARNING:t_skinfilemap.cpp(72)] SGRenderLog:CheckUpdate finish: new version:3
+[8228:13388:1130/211029.684:WARNING:t_skinfilemap.cpp(61)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v6.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v6.filemap.sogouime5858a3bcd47
+[8228:13388:1130/211029.684:WARNING:t_skinfilemap.cpp(70)] SGRenderLog:CheckUpdate finish: old version:1
+[8228:13388:1130/211029.684:WARNING:t_skinfilemap.cpp(72)] SGRenderLog:CheckUpdate finish: new version:6
+[21260:17876:1207/131951.058:WARNING:t_skinfilemap.cpp(61)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v16.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v16.filemap.sogouime5858a3bcd47
+[21260:17876:1207/131951.058:WARNING:t_skinfilemap.cpp(70)] SGRenderLog:CheckUpdate finish: old version:1
+[21260:17876:1207/131951.058:WARNING:t_skinfilemap.cpp(72)] SGRenderLog:CheckUpdate finish: new version:16
+[28768:12612:1207/132007.601:WARNING:t_skinfilemap.cpp(61)] SGRenderLog:CheckUpdate newMem.OpenMem failed, szNewMem:Local\sgime_skin.v16.filemap.sogouime err:系统错误2: The system cannot find the file specified.  
+打开Filemap失败: Local\sgime_skin.v16.filemap.sogouime5858a3bcd47
+[28768:12612:1207/132007.601:WARNING:t_skinfilemap.cpp(70)] SGRenderLog:CheckUpdate finish: old version:1
+[28768:12612:1207/132007.601:WARNING:t_skinfilemap.cpp(72)] SGRenderLog:CheckUpdate finish: new version:16

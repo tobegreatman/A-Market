@@ -62,9 +62,49 @@ const shutdown = async (signal: string) => {
 process.on('SIGINT', () => void shutdown('SIGINT'));
 process.on('SIGTERM', () => void shutdown('SIGTERM'));
 
+function shanghaiStamp() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Shanghai',
+    weekday: 'short',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date());
+  const pick = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+  return {
+    weekday: pick('weekday'),
+    date: `${pick('year')}-${pick('month')}-${pick('day')}`,
+    minutes: Number(pick('hour')) * 60 + Number(pick('minute')),
+  };
+}
+
 try {
   await app.listen({ port: PORT, host: HOST });
   app.log.info(`A-Market API 已启动 · 数据渠道: ${market.providerLabel} · 模式: ${mode}`);
+
+  // 每个交易日 16:10 落盘一次风险快照；页面访问时也会写入/覆盖同一数据日。
+  let lastRiskSnapshot = '';
+  const riskTimer = setInterval(() => {
+    if (mode === 'demo') return;
+    const stamp = shanghaiStamp();
+    if (!['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(stamp.weekday)) return;
+    if (stamp.minutes < 16 * 60 + 10) return;
+    if (lastRiskSnapshot === stamp.date) return;
+    lastRiskSnapshot = stamp.date;
+    void market
+      .getRisk()
+      .then(() => app.log.info(`[risk] ${stamp.date} 日终快照已落盘`))
+      .catch((error) => app.log.warn({ err: error }, '[risk] 日终快照落盘失败'));
+    // 期指会员持仓同样只在日终披露，收盘后落盘一天，供趋势逐日累加
+    void market
+      .getFutures()
+      .then(() => app.log.info(`[futures] ${stamp.date} 期指持仓快照已落盘`))
+      .catch((error) => app.log.warn({ err: error }, '[futures] 期指持仓快照落盘失败'));
+  }, 10 * 60_000);
+  riskTimer.unref();
 } catch (error) {
   app.log.error(error);
   process.exit(1);

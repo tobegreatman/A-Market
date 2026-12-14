@@ -33,6 +33,12 @@ export const MainlineIcon = (p: IconProps) =>
 export const StockIcon = (p: IconProps) =>
   base(p, <><path d="M7 4v3.2M7 15.4V20" /><rect x="4.8" y="7.2" width="4.4" height="8.2" rx=".5" /><path d="M16.5 3.5v2.4M16.5 16.8v3.7" /><rect x="14.3" y="5.9" width="4.4" height="10.9" rx=".5" /></>);
 
+export const RiskIcon = (p: IconProps) =>
+  base(p, <><circle cx="12" cy="12" r="8.4" /><circle cx="12" cy="12" r="4.6" opacity=".55" /><path d="M12 12l5.6-5.6" /><path d="M12 3.6v2.2M20.4 12h-2.2M12 20.4v-2.2M3.6 12h2.2" opacity=".6" /><circle cx="14.8" cy="8.4" r="1.1" fill="currentColor" stroke="none" /></>);
+
+export const FuturesIcon = (p: IconProps) =>
+  base(p, <><path d="M6.5 3.5v5M6.5 15v5.5" /><rect x="4.6" y="8.5" width="3.8" height="6.5" rx=".5" /><path d="M17.5 4.5v4M17.5 16v3.5" /><rect x="15.6" y="8.5" width="3.8" height="7.5" rx=".5" /><path d="M9 6.5h3.4M11 5l1.4 1.5L11 8" opacity=".7" /></>);
+
 export const CycleIcon = (p: IconProps) =>
   base(p, <><path d="M20 12a8 8 0 1 1-2.7-6" /><path d="M20 4v4.2h-4.2" /><circle cx="12" cy="12" r="2.2" /></>);
 

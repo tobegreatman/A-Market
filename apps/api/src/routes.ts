@@ -39,6 +39,10 @@ export async function registerRoutes(app: FastifyInstance, market: MarketService
 
   app.get('/api/universe', async () => market.getUniverse());
 
+  app.get('/api/risk', async () => market.getRisk());
+
+  app.get('/api/futures', async () => market.getFutures());
+
   app.get<{ Querystring: { q?: string } }>('/api/search', async (request) => {
     const keyword = (request.query.q ?? '').slice(0, 40);
     const items = await market.search(keyword);

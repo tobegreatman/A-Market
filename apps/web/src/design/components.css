@@ -89,7 +89,7 @@
   justify-content: space-between;
   gap: 14px;
   min-height: 50px;
-  padding: 12px 17px;
+  padding: 5px 15px;
   border-bottom: 1px solid var(--line);
   background: linear-gradient(180deg, rgba(var(--ink-rgb), 0.025), transparent);
   flex-shrink: 0;
@@ -456,6 +456,15 @@
   white-space: nowrap;
   transform: translate(-50%, calc(-100% - 12px));
   animation: fadeIn 0.12s ease both;
+}
+
+/* 日K提示改为贴线侧挂，避免挡住十字竖线导致无法判断对应K线 */
+.chart-tip.side-right {
+  transform: translate(14px, -50%);
+}
+
+.chart-tip.side-left {
+  transform: translate(calc(-100% - 14px), -50%);
 }
 
 .chart-tip .tip-title {
